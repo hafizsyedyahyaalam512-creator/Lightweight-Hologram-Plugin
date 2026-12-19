@@ -1,0 +1,22 @@
+# LightweightHologram Configuration
+# Extremely lightweight, zero lag design. Uses Packets/ArmorStands internally depending on version.
+
+settings:
+  save-interval-ticks: 6000 # Save holograms every 5 minutes
+  line-spacing: 0.25        # Vertical spacing between lines of text
+
+messages:
+  prefix: "&8[&bHologram&8] &7"
+  created: "&aHologram created successfully! ID: &e{id}"
+  deleted: "&cHologram deleted successfully!"
+  edited: "&aHologram line updated!"
+  not-found: "&cHologram with ID &e{id} &cnot found!"
+  no-permission: "&cYou don't have permission to do this."
+  help:
+    - "&8&m------------------------------------"
+    - "&b&lLightweight Hologram Commands:"
+    - "&e/holo create <text> &7- Create a hologram at your eyes"
+    - "&e/holo delete <id> &7- Delete a hologram near you"
+    - "&e/holo list &7- List nearby holograms"
+    - "&e/holo edit <id> <line> <text> &7- Edit line"
+    - "&8&m------------------------------------"

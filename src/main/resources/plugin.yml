@@ -1,0 +1,14 @@
+name: LightweightHologram
+version: 1.0.0
+main: com.yahya.hologram.LightweightHologramPlugin
+api-version: 1.16
+commands:
+  hologram:
+    description: Main command for lightweight holograms
+    permission: hologram.admin
+    permission-message: §cYou do not have permission to use this command!
+    aliases: [holo, holograms]
+permissions:
+  hologram.admin:
+    description: Allows creating and managing holograms
+    default: op
