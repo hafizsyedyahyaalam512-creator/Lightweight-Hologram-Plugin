@@ -72,6 +72,31 @@ public class HologramManager {
         }
     }
 
+    /**
+     * Destroys the current armor stands and reloads all holograms from holograms.yml.
+     */
+    public void reload() {
+        for (Hologram h : holograms.values()) {
+            h.destroy();
+        }
+        loadData();
+    }
+
+    /**
+     * Creates a copy of an existing hologram under a new ID at the same location.
+     * Returns null if the source ID does not exist or the new ID is already taken.
+     */
+    public Hologram copyHologram(String id, String newId) {
+        Hologram source = getHologramById(id);
+        if (source == null) return null;
+        if (getHologramById(newId) != null) return null;
+        Hologram copy = new Hologram(newId, source.getLocation().clone(), source.getLines(), source.getHeight());
+        copy.spawn();
+        holograms.put(newId, copy);
+        saveData();
+        return copy;
+    }
+
     public Hologram createHologram(String id, Location location, List<String> lines, double height) {
         if (holograms.containsKey(id)) {
             return null; // ID already exists

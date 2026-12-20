@@ -155,6 +155,7 @@ public class HologramCommand implements CommandExecutor {
                 newText = newText.replace("%player_name%", player.getName());
                 lines.set(line - 1, newText);
                 holo.updateLines(lines);
+                plugin.getHologramManager().saveData();
                 player.sendMessage(ChatColor.GREEN + "Line " + line + " updated!");
                 break;
             }
@@ -184,7 +185,51 @@ public class HologramCommand implements CommandExecutor {
                 }
 
                 holo.setHeight(height);
+                plugin.getHologramManager().saveData();
                 player.sendMessage(ChatColor.GREEN + "Height updated to: " + height);
+                break;
+            }
+            case "reload": {
+                // /holo reload - reload all holograms from holograms.yml
+                try {
+                    manager.reload();
+                    player.sendMessage(ChatColor.GREEN + "Holograms reloaded from disk! Count: " + manager.getHolograms().size());
+                } catch (Exception e) {
+                    player.sendMessage(ChatColor.RED + "Reload failed: " + e.getMessage());
+                }
+                break;
+            }
+            case "copy": {
+                // /holo copy <id> <newid>
+                if (args.length < 3) {
+                    player.sendMessage(ChatColor.RED + "Usage: /holo copy <id> <newid>");
+                    return true;
+                }
+                Hologram copy = manager.copyHologram(args[1], args[2]);
+                if (copy == null) {
+                    if (manager.getHologramById(args[1]) == null) {
+                        player.sendMessage(ChatColor.RED + "Hologram not found with ID: " + args[1]);
+                    } else {
+                        player.sendMessage(ChatColor.RED + "ID already exists! Choose a different ID.");
+                    }
+                    return true;
+                }
+                player.sendMessage(ChatColor.GREEN + "Hologram copied! New ID: " + ChatColor.YELLOW + args[2]);
+                break;
+            }
+            case "pv": {
+                // /holo pv <id> - teleport to the hologram
+                if (args.length < 2) {
+                    player.sendMessage(ChatColor.RED + "Usage: /holo pv <id>");
+                    return true;
+                }
+                Hologram holo = manager.getHologramById(args[1]);
+                if (holo == null) {
+                    player.sendMessage(ChatColor.RED + "Hologram not found with ID: " + args[1]);
+                    return true;
+                }
+                player.teleport(holo.getLocation());
+                player.sendMessage(ChatColor.GREEN + "Teleported to hologram: " + ChatColor.YELLOW + args[1]);
                 break;
             }
             default:
@@ -207,6 +252,9 @@ public class HologramCommand implements CommandExecutor {
         p.sendMessage(ChatColor.YELLOW + "/holo list " + ChatColor.GRAY + "- Show all holograms and their lines");
         p.sendMessage(ChatColor.YELLOW + "/holo edit <id> <line> <text> " + ChatColor.GRAY + "- Replace one line (line 1 = first line)");
         p.sendMessage(ChatColor.YELLOW + "/holo setheight <id> <height> " + ChatColor.GRAY + "- Change hologram height");
+        p.sendMessage(ChatColor.YELLOW + "/holo reload " + ChatColor.GRAY + "- Reload all holograms from holograms.yml");
+        p.sendMessage(ChatColor.YELLOW + "/holo copy <id> <newid> " + ChatColor.GRAY + "- Copy a hologram with a new ID");
+        p.sendMessage(ChatColor.YELLOW + "/holo pv <id> " + ChatColor.GRAY + "- Teleport to a hologram");
         p.sendMessage(ChatColor.DARK_GRAY + "--------------------------------");
     }
 }

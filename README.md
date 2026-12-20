@@ -7,6 +7,9 @@ A lightweight Spigot plugin for Minecraft 1.8.8 that shows multi-line text holog
 - Create holograms with your own ID: `/holo create <id> ...` (no auto-generated IDs)
 - Set each hologram's height (vertical spread of its lines), at creation or later with `/holo setheight`
 - Change any single line later: `/holo edit <id> <line> <text>` (line 1 = first line)
+- Reload all holograms from disk: `/holo reload` (useful after editing `holograms.yml` by hand)
+- Copy a hologram under a new ID: `/holo copy <id> <newid>`
+- Teleport to a hologram: `/holo pv <id>`
 - Chat color codes work in every line: `&a` green, `&c` red, `&l` bold, `&6` gold, etc.
 - Multi-line text using `;` as the line separator
 - `%player_name%` is replaced with the player's name (stored when the hologram is created/edited)
@@ -42,6 +45,9 @@ A lightweight Spigot plugin for Minecraft 1.8.8 that shows multi-line text holog
 | `/holo list` | List all holograms and their lines (with line numbers) |
 | `/holo edit <id> <line> <text>` | Replace one line (line 1 = first line) |
 | `/holo setheight <id> <height>` | Change a hologram's height |
+| `/holo reload` | Reload all holograms from `holograms.yml` |
+| `/holo copy <id> <newid>` | Copy a hologram under a new ID |
+| `/holo pv <id>` | Teleport to a hologram |
 
 `/holo` also works as `/hologram` and `/holograms`.
 
@@ -71,6 +77,24 @@ Change the height of `welcome` to 1.5 blocks:
 
 ```
 /holo setheight welcome 1.5
+```
+
+Copy `welcome` to a new ID `welcome2` (same position, lines, and height):
+
+```
+/holo copy welcome welcome2
+```
+
+Teleport to the `notice` hologram:
+
+```
+/holo pv notice
+```
+
+Reload everything from `holograms.yml` (for example after editing that file by hand):
+
+```
+/holo reload
 ```
 
 Delete the `welcome` hologram (or delete the nearest one with just `/holo delete`):
