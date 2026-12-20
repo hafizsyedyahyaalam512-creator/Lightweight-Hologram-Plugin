@@ -14,7 +14,7 @@ public class HologramProtectionListener implements Listener {
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
-        var target = plugin.getHologramManager().getNearestHologram(event.getBlock().getLocation(), 1.5);
+        Hologram target = plugin.getHologramManager().getNearestHologram(event.getBlock().getLocation(), 1.5);
         if (target != null && !event.getPlayer().hasPermission("hologram.admin")) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(org.bukkit.ChatColor.RED + "You cannot break blocks near holograms!");
@@ -23,7 +23,7 @@ public class HologramProtectionListener implements Listener {
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
-        var target = plugin.getHologramManager().getNearestHologram(event.getBlock().getLocation(), 1.5);
+        Hologram target = plugin.getHologramManager().getNearestHologram(event.getBlock().getLocation(), 1.5);
         if (target != null && !event.getPlayer().hasPermission("hologram.admin")) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(org.bukkit.ChatColor.RED + "You cannot place blocks near holograms!");

@@ -7,22 +7,23 @@ import org.bukkit.entity.EntityType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class Hologram {
-    private final UUID id;
+    private final String id;
     private final Location location;
     private final List<String> lines;
     private final List<ArmorStand> armorStands;
+    private double height;
 
-    public Hologram(UUID id, Location location, List<String> lines) {
+    public Hologram(String id, Location location, List<String> lines, double height) {
         this.id = id;
         this.location = location;
         this.lines = new ArrayList<>(lines);
         this.armorStands = new ArrayList<>();
+        this.height = height;
     }
 
-    public UUID getId() {
+    public String getId() {
         return id;
     }
 
@@ -34,9 +35,19 @@ public class Hologram {
         return lines;
     }
 
+    public double getHeight() {
+        return height;
+    }
+
+    public void setHeight(double height) {
+        this.height = height;
+        spawn();
+    }
+
     public void spawn() {
-        destroy(); // Remove old if any
-        Location currentLoc = location.clone().add(0, (lines.size() * 0.25), 0);
+        destroy();
+        double spacing = (lines.size() <= 1) ? 0.0 : (height / (lines.size() - 1));
+        Location currentLoc = location.clone().add(0, height, 0);
 
         for (String line : lines) {
             ArmorStand stand = (ArmorStand) location.getWorld().spawnEntity(currentLoc, EntityType.ARMOR_STAND);
@@ -45,10 +56,11 @@ public class Hologram {
             stand.setSmall(true);
             stand.setMarker(true);
             stand.setCustomNameVisible(true);
-            stand.setCustomName(ChatColor.translateAlternateColorCodes('&', line));
+            String formattedLine = ChatColor.translateAlternateColorCodes('&', line);
+            stand.setCustomName(formattedLine);
 
             armorStands.add(stand);
-            currentLoc.subtract(0, 0.25, 0);
+            currentLoc.subtract(0, spacing, 0);
         }
     }
 

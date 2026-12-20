@@ -3,6 +3,7 @@ package com.yahya.hologram;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -12,7 +13,7 @@ import java.util.*;
 
 public class HologramManager {
     private final LightweightHologramPlugin plugin;
-    private final Map<UUID, Hologram> holograms = new HashMap<>();
+    private final Map<String, Hologram> holograms = new HashMap<>();
     private File file;
     private FileConfiguration config;
 
@@ -35,14 +36,21 @@ public class HologramManager {
 
         if (config.contains("holograms")) {
             for (String key : config.getConfigurationSection("holograms").getKeys(false)) {
-                UUID id = UUID.fromString(key);
-                Location loc = config.getLocation("holograms." + key + ".location");
+                Location loc = loadLocation(config, "holograms." + key + ".location");
                 List<String> lines = config.getStringList("holograms." + key + ".lines");
+                double height;
+                if (config.contains("holograms." + key + ".height")) {
+                    height = config.getDouble("holograms." + key + ".height");
+                } else {
+                    // Legacy holograms saved before the height feature existed:
+                    // default to a 0.25-block gap between lines.
+                    height = 0.25 * lines.size();
+                }
 
                 if (loc != null && loc.getWorld() != null) {
-                    Hologram holo = new Hologram(id, loc, lines);
+                    Hologram holo = new Hologram(key, loc, lines, height);
                     holo.spawn();
-                    holograms.put(id, holo);
+                    holograms.put(key, holo);
                 }
             }
         }
@@ -51,10 +59,11 @@ public class HologramManager {
 
     public void saveData() {
         config.set("holograms", null);
-        for (Map.Entry<UUID, Hologram> entry : holograms.entrySet()) {
-            String path = "holograms." + entry.getKey().toString();
-            config.set(path + ".location", entry.getValue().getLocation());
+        for (Map.Entry<String, Hologram> entry : holograms.entrySet()) {
+            String path = "holograms." + entry.getKey();
+            saveLocation(config, path + ".location", entry.getValue().getLocation());
             config.set(path + ".lines", entry.getValue().getLines());
+            config.set(path + ".height", entry.getValue().getHeight());
         }
         try {
             config.save(file);
@@ -63,17 +72,31 @@ public class HologramManager {
         }
     }
 
-    public Hologram createHologram(Location location, List<String> lines) {
-        UUID id = UUID.randomUUID();
-        Hologram holo = new Hologram(id, location, lines);
+    public Hologram createHologram(String id, Location location, List<String> lines, double height) {
+        if (holograms.containsKey(id)) {
+            return null; // ID already exists
+        }
+        Hologram holo = new Hologram(id, location, lines, height);
         holo.spawn();
         holograms.put(id, holo);
         saveData();
         return holo;
     }
 
-    public boolean deleteHologram(UUID id) {
-        Hologram holo = holograms.remove(id);
+    public Hologram getHologramById(String id) {
+        if (id == null) return null;
+        for (Hologram h : holograms.values()) {
+            if (h.getId().equalsIgnoreCase(id)) {
+                return h;
+            }
+        }
+        return null;
+    }
+
+    public boolean deleteHologram(String id) {
+        Hologram holo = getHologramById(id);
+        if (holo == null) return false;
+        holograms.remove(holo.getId());
         if (holo != null) {
             holo.destroy();
             saveData();
@@ -99,5 +122,27 @@ public class HologramManager {
             }
         }
         return nearest;
+    }
+
+    private Location loadLocation(FileConfiguration config, String path) {
+        String worldName = config.getString(path + ".world");
+        double x = config.getDouble(path + ".x");
+        double y = config.getDouble(path + ".y");
+        double z = config.getDouble(path + ".z");
+        float yaw = (float) config.getDouble(path + ".yaw", 0);
+        float pitch = (float) config.getDouble(path + ".pitch", 0);
+
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) return null;
+        return new Location(world, x, y, z, yaw, pitch);
+    }
+
+    private void saveLocation(FileConfiguration config, String path, Location loc) {
+        config.set(path + ".world", loc.getWorld().getName());
+        config.set(path + ".x", loc.getX());
+        config.set(path + ".y", loc.getY());
+        config.set(path + ".z", loc.getZ());
+        config.set(path + ".yaw", loc.getYaw());
+        config.set(path + ".pitch", loc.getPitch());
     }
 }
